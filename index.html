@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Form Pemesanan - Kirim ke WhatsApp</title>
+  <style>
+    :root{--accent:#0b8457;--bg:#f7f7f8;--card:#ffffff}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial; background:var(--bg); margin:0; padding:24px}
+    .container{max-width:820px;margin:0 auto}
+    header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+    h1{font-size:20px;margin:0}
+    .card{background:var(--card);border-radius:12px;padding:18px;box-shadow:0 6px 18px rgba(9,10,11,.06)}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    label{display:block;font-size:13px;margin-bottom:6px}
+    input[type=text], input[type=tel], input[type=date], textarea, select{width:100%;padding:10px;border-radius:8px;border:1px solid #e3e3e6;font-size:14px}
+    input[type=number]{-moz-appearance:textfield}
+    textarea{min-height:88px}
+    iframe{border:0;width:100%;height:300px;border-radius:8px}
+    .full{grid-column:1/-1}
+    .actions{display:flex;gap:10px;align-items:center;margin-top:12px}
+    button{background:var(--accent);color:white;padding:10px 14px;border-radius:10px;border:0;font-weight:600;cursor:pointer}
+    button.secondary{background:#0f1720;color:white;opacity:.9}
+    .note{font-size:13px;color:#555;margin-top:10px}
+    .preview{white-space:pre-wrap;background:#fafafa;border:1px dashed #e6e6e9;padding:10px;border-radius:8px;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, monospace}
+    @media (max-width:700px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="24" rx="6" fill="#0b8457"/><path d="M7 9h10M7 13h6" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>
+        <h1>Form Pemesanan - Kirim otomatis ke WhatsApp</h1>
+        <div style="font-size:13px;color:#555">Pesan akan dikirim ke nomor WhatsApp: <strong>‪+62 896-0169-8027</strong></div>
+      </div>
+    </header>
+
+    <div class="card">
+      <form id="orderForm">
+        <div class="grid">
+          <div>
+            <label for="name">Nama pemesan</label>
+            <input id="name" name="name" type="text" placeholder="Nama lengkap" required />
+          </div>
+          <div>
+            <label for="phone">Nomor telepon</label>
+            <input id="phone" name="phone" type="tel" placeholder="0812xxxx" required />
+          </div>
+
+          <div>
+            <label for="service">Jenis layanan</label>
+            <select id="service" name="service">
+              <option value="Antar Jemput Bandara">Antar Jemput Bandara</option>
+              <option value="Mudik">Mudik</option>
+              <option value="Ziarah">Ziarah</option>
+              <option value="Liburan">Liburan</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label for="passengers">Jumlah penumpang</label>
+            <input id="passengers" name="passengers" type="text" placeholder="Contoh: 4 orang" />
+          </div>
+
+          <div>
+            <label for="pickup">Lokasi pickup (alamat)</label>
+            <input id="pickup" name="pickup" type="text" placeholder="Alamat jemput" />
+          </div>
+          <div>
+            <label for="destination">Lokasi tujuan (alamat)</label>
+            <input id="destination" name="destination" type="text" placeholder="Alamat tujuan" />
+          </div>
+
+          <div>
+            <label for="date">Tanggal</label>
+            <input id="date" name="date" type="date" />
+          </div>
+
+          <div>
+            <label for="time">Waktu / jam</label>
+            <input id="time" name="time" type="text" placeholder="Contoh: 08:00" />
+          </div>
+
+          <!-- Koordinat untuk menandai lokasi di Maps -->
+          <div>
+            <label for="lat">Latitude (koordinat)</label>
+            <input id="lat" name="lat" type="text" placeholder="Contoh: -3.3194" />
+          </div>
+          <div>
+            <label for="lng">Longitude (koordinat)</label>
+            <input id="lng" name="lng" type="text" placeholder="Contoh: 114.5910" />
+          </div>
+
+          <div class="full">
+            <label for="notes">Catatan tambahan</label>
+            <textarea id="notes" name="notes" placeholder="Mis. penjemputan di depan kantor, bagasi besar, permintaan khusus..."></textarea>
+          </div>
+
+          <div class="full">
+            <label>Lokasi di Maps (berdasarkan koordinat)</label>
+            <div style="display:flex;gap:8px;margin-bottom:8px">
+              <button type="button" id="btnUpdateMap">Perbarui Maps dari koordinat</button>
+              <button type="button" id="btnResetMap" class="secondary">Reset ke Banjarmasin</button>
+              <div style="margin-left:auto;font-size:13px;color:#666;align-self:center">Gunakan titik: <strong id="coordLabel">-3.3194, 114.5910</strong></div>
+            </div>
+            <iframe id="mapFrame" src="https://www.google.com/maps?q=-3.3194,114.5910&z=13&output=embed" allowfullscreen="" loading="lazy"></iframe>
+          </div>
+
+          <div class="full">
+            <label>Preview pesan yang akan dikirim</label>
+            <div id="preview" class="preview">(kosong)</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="sendBtn">Kirim ke WhatsApp</button>
+          <button type="button" id="copyBtn" class="secondary">Salin pesan</button>
+          <div style="margin-left:auto;font-size:13px;color:#666">Nomor tujuan: <strong>+62 896-0169-8027</strong></div>
+        </div>
+      </form>
+    </div>
+
+  </div>
+
+  <script>
+    const WA_NUMBER = '6289601698027';
+    const form = document.getElementById('orderForm');
+    const preview = document.getElementById('preview');
+    const sendBtn = document.getElementById('sendBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const btnUpdateMap = document.getElementById('btnUpdateMap');
+    const btnResetMap = document.getElementById('btnResetMap');
+    const mapFrame = document.getElementById('mapFrame');
+    const coordLabel = document.getElementById('coordLabel');
+
+    // Default koordinat (Banjarmasin)
+    const DEFAULT_LAT = '-3.3194';
+    const DEFAULT_LNG = '114.5910';
+
+    function buildMessage(data){
+      let lines = [];
+      lines.push('— Pesanan Baru —');
+      if(data.name) lines.push('Nama: ' + data.name);
+      if(data.phone) lines.push('Telp: ' + data.phone);
+      if(data.service) lines.push('Layanan: ' + data.service);
+      if(data.passengers) lines.push('Penumpang: ' + data.passengers);
+      if(data.pickup) lines.push('Pickup: ' + data.pickup);
+      if(data.destination) lines.push('Tujuan: ' + data.destination);
+      if(data.date) lines.push('Tanggal: ' + data.date);
+      if(data.time) lines.push('Waktu: ' + data.time);
+      if(data.lat && data.lng) lines.push('Koordinat: ' + data.lat + ', ' + data.lng);
+      if(data.notes) lines.push('Catatan: ' + data.notes);
+      lines.push('Link Maps: https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((data.lat && data.lng) ? (data.lat + ',' + data.lng) : (DEFAULT_LAT + ',' + DEFAULT_LNG)));
+      lines.push('---------------------');
+      lines.push('Terima kasih.');
+      return lines.join('\n');
+    }
+
+    function updatePreview(){
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData.entries());
+      const msg = buildMessage(data);
+      preview.textContent = msg;
+      return msg;
+    }
+
+    // Perbarui iframe maps berdasarkan koordinat input
+    function updateMapFromInputs(){
+      const lat = document.getElementById('lat').value.trim();
+      const lng = document.getElementById('lng').value.trim();
+      const useLat = lat !== '' && !isNaN(Number(lat));
+      const useLng = lng !== '' && !isNaN(Number(lng));
+      if(useLat && useLng){
+        const src = 'https://www.google.com/maps?q=' + encodeURIComponent(lat + ',' + lng) + '&z=15&output=embed';
+        mapFrame.src = src;
+        coordLabel.textContent = lat + ', ' + lng;
+      } else {
+        alert('Masukkan koordinat yang valid (angka desimal).');
+      }
+    }
+
+    function resetMap(){
+      mapFrame.src = 'https://www.google.com/maps?q=' + encodeURIComponent(DEFAULT_LAT + ',' + DEFAULT_LNG) + '&z=13&output=embed';
+      coordLabel.textContent = DEFAULT_LAT + ', ' + DEFAULT_LNG;
+      document.getElementById('lat').value = '';
+      document.getElementById('lng').value = '';
+    }
+
+    // Event listeners
+    form.addEventListener('input', updatePreview);
+    window.addEventListener('load', updatePreview);
+    btnUpdateMap.addEventListener('click', function(){ updateMapFromInputs(); updatePreview(); });
+    btnResetMap.addEventListener('click', function(){ resetMap(); updatePreview(); });
+
+    sendBtn.addEventListener('click', function(){
+      const msg = updatePreview();
+      const encoded = encodeURIComponent(msg);
+      const url = 'https://wa.me/' + WA_NUMBER + '?text=' + encoded;
+      window.open(url, '_blank');
+    });
+
+    copyBtn.addEventListener('click', function(){
+      const msg = updatePreview();
+      navigator.clipboard.writeText(msg).then(()=>{
+        alert('Pesan disalin ke clipboard. Anda bisa paste di WhatsApp.');
+      }).catch(()=>{
+        alert('Gagal menyalin otomatis — silakan pilih dan salin secara manual.');
+      });
+    });
+
+    form.addEventListener('submit', function(e){ e.preventDefault(); });
+  </script>
+</body>
+</html>
